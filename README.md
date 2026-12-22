@@ -75,8 +75,8 @@ Keeping only the similar listings matters most for land, where it lowers the err
 using the whole district. Compared with the plain district median, the method is ahead by 2 points for apartments, 4 for houses
 and 5 for land, but all three intervals include zero. This sample is too small to show a reliable gain over the median.
 
-The website section lowers the error of a regression by 4 points for houses (0.3 to 9) and 3 points for land (1 to 6). Adding the
-section to the similarity ranking is the natural next step.
+The website section lowers the error of a regression by 4 points for houses (0.3 to 9) and 3 points for land (1 to 6). The
+similarity ranking does not use the section yet.
 
 In a district without any listings of its own, the errors rise to 30%, 38% and 70%.
 
@@ -85,7 +85,8 @@ In a district without any listings of its own, the errors rise to 30%, 38% and 7
 - These are asking prices from September 12 to 18, 2026. Sale prices are not public.
 - For a single plot of land the error is too large to rely on. The map is better suited to comparing districts and to finding the
   listings behind a price.
-- The accuracy of the extracted fields and of the matching has not been measured against labels made by a person.
+- The accuracy of the extracted fields and of the matching has not been measured against labels made by a person. Compared with
+  labels made by another AI model on 74 ads, 92% of prices and 72% of areas agree, so areas need the closest look.
   `src/qa/label_sheet.py` prepares the sheet for that check.
 - The method was developed on the same listings that it is tested on. New listings would be a stricter test.
 
