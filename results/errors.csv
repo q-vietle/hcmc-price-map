@@ -1,0 +1,16 @@
+type,method,median_error_pct,low,high,tested_per_split,districts
+apartment,K most similar listings,19.85,16.05,27.02,56.12,16
+apartment,All listings in the district,20.73,17.29,26.51,56.12,16
+apartment,District median,21.75,16.36,32.99,56.12,16
+apartment,"Regression: size, district",20.79,17.57,26.39,56.12,16
+apartment,"Regression: size, district, website section",20.25,17.37,25.63,56.12,16
+house,K most similar listings,26.03,20.56,39.46,39.61,12
+house,All listings in the district,30.48,24.01,42.24,39.61,12
+house,District median,29.63,23.5,41.16,39.61,12
+house,"Regression: size, district",30.8,24.15,42.35,39.61,12
+house,"Regression: size, district, website section",26.57,21.98,35.93,39.61,12
+land,K most similar listings,33.51,24.71,41.68,72.71,12
+land,All listings in the district,45.46,31.58,54.67,72.71,12
+land,District median,38.41,28.39,50.16,72.71,12
+land,"Regression: size, district",40.55,27.77,50.5,72.71,12
+land,"Regression: size, district, website section",37.45,26.13,46.9,72.71,12

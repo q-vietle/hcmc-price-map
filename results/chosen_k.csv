@@ -1,0 +1,16 @@
+type,k,share_of_splits
+apartment,8,0.442
+apartment,12,0.278
+apartment,5,0.174
+apartment,20,0.098
+apartment,3,0.008
+house,12,0.58
+house,8,0.332
+house,3,0.04
+house,20,0.026
+house,5,0.022
+land,8,0.54
+land,12,0.338
+land,3,0.098
+land,5,0.016
+land,20,0.008

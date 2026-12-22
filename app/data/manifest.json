@@ -1,0 +1,50 @@
+{
+  "generated_at": "2026-12-22T08:23:33.389081+00:00",
+  "feature_set_version": "t21-v2-amenities",
+  "split_version": "t24a-v2-amenities",
+  "model_version": "nearest-k-v1",
+  "area_basis": "unknown",
+  "n_properties_total": 1027,
+  "n_properties_with_price": 940,
+  "precision_counts": {
+    "DISTRICT": 541,
+    "WARD": 356,
+    "STREET": 97,
+    "UNKNOWN": 32,
+    "none": 1
+  },
+  "property_type_counts": {
+    "apartment": 338,
+    "house": 272,
+    "land": 397,
+    "other": 16
+  },
+  "n_misplaced": 155,
+  "n_street_points": 90,
+  "n_ward_markers": 172,
+  "n_district_markers": 54,
+  "n_price_surface_cells": 590,
+  "estimate_counts": {
+    "n_estimated": 998,
+    "n_abstained": 25
+  },
+  "poi_version": "osm-v1-2026-09-17",
+  "poi_category_counts": {
+    "school": 278,
+    "market": 361,
+    "hospital": 55,
+    "park": 33
+  },
+  "comparables_per_estimate": {
+    "apartment": 8,
+    "house": 12,
+    "land": 12
+  },
+  "notes": [
+    "All prices are asking prices.",
+    "Ward and district markers use the median position of their properties, not the place of any one of them.",
+    "A position outside the district named in the listing (sql/check_geocodes.sql) is dropped, and the property is shown at district level (location_flag = district_mismatch).",
+    "comparable_price_per_m2_low and _high hold the middle half of the comparables. They are not a prediction interval.",
+    "Places of interest are OpenStreetMap points inside a bounding box and do not affect the estimates."
+  ]
+}

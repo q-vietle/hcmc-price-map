@@ -1,0 +1,16 @@
+# PostgreSQL with PostGIS for local use. The password is for development only.
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    container_name: hcmc_land_db
+    environment:
+      POSTGRES_DB: hcmc_land
+      POSTGRES_USER: hcmc_land
+      POSTGRES_PASSWORD: hcmc_land_dev_only
+    ports:
+      - "5432:5432"
+    volumes:
+      - hcmc_land_pgdata:/var/lib/postgresql/data
+
+volumes:
+  hcmc_land_pgdata:

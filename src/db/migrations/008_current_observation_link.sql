@@ -1,0 +1,21 @@
+-- Migration 008 (T03-R1): make raw_listings' link to its CURRENT
+-- observation an explicit, stored fact instead of something re-derived
+-- by a query at extraction time.
+--
+-- Bug this fixes (docs/PROJECT_COMPLETION_TASKS.md#13.2, "A -> B -> A
+-- co lien ket sai"): src/db/pipeline.py's old _latest_observation_id()
+-- picked "ORDER BY fetched_at DESC LIMIT 1" over listing_observations.
+-- fetched_at is only ever set when an observation is FIRST created (by
+-- design -- see migration 003), so after a price reverts A -> B -> A,
+-- observation A's fetched_at still predates observation B's, even
+-- though A is once again the listing's current content. Extraction run
+-- against the reverted-to-A content was being linked to B's
+-- observation_id -- wrong payload, wrong point in time.
+--
+-- Fix: raw_listings.current_observation_id is set explicitly by
+-- ingest_raw_listing() at the moment it determines the content (the
+-- same call that already decides whether to refresh raw_listings'
+-- projection), never re-inferred from a timestamp ordering. Extraction
+-- reads this column directly.
+ALTER TABLE raw_listings ADD COLUMN IF NOT EXISTS current_observation_id BIGINT
+    REFERENCES listing_observations(observation_id);

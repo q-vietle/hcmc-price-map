@@ -1,0 +1,85 @@
+# Project-wide configuration.
+
+paths:
+  data_raw: "data/raw"
+  data_interim: "data/interim"
+  data_processed: "data/processed"
+  data_samples: "data/samples"
+
+scope:
+  # Homes and land for sale. Rentals are left out.
+  property_types:
+    - "land"
+    - "house"
+    - "apartment"
+  transaction_types:
+    - "sale"
+
+units:
+  currency: "VND"
+  area: "m2"
+
+# Language model for field extraction. Without Ollama the rule-based parser is used.
+llm:
+  provider: "ollama"
+  model: "qwen2.5:7b"
+  host: "http://localhost:11434"
+  timeout_seconds: 60
+
+# Collection. robots.txt of every site was checked before use and is checked again at run time.
+# Not used: batdongsan.com.vn and nhatot.com (block automated access), chotot.com (excludes
+# AI crawlers), rever.vn (its terms forbid storing content), alonhadat.com.vn (bot check).
+collection_mogi_vn:
+  source_name: "mogi_vn"
+  base_url: "https://mogi.vn"
+  # Only sections for sale
+  search_paths:
+    - "/ho-chi-minh/mua-dat"
+    - "/ho-chi-minh/mua-nha"
+    - "/ho-chi-minh/mua-can-ho-chung-cu"
+  user_agent: "HCMCLandIntelligenceBot/0.1 (portfolio research project)"
+  request_delay_seconds: 1.5
+  html_cache_dir: "data/raw/html_cache"
+  timeout_seconds: 15
+  # Upper limit; a site that repeats its last page stops earlier
+  max_pages_per_category: 20
+  # Search pages change often, listings rarely
+  search_page_cache_ttl_seconds: 21600   # 6 hours
+  detail_page_cache_ttl_seconds: 604800  # 7 days
+  # Only temporary failures are retried, never 403 or 429
+  max_retries: 2
+  retry_backoff_seconds: 2.0
+
+collection_muaban_net:
+  source_name: "muaban_net"
+  base_url: "https://muaban.net"
+  search_paths:
+    - "/bat-dong-san/ban-dat-ho-chi-minh"
+    - "/bat-dong-san/ban-nha-ho-chi-minh"
+    - "/bat-dong-san/ban-can-ho-chung-cu-ho-chi-minh"
+  user_agent: "HCMCLandIntelligenceBot/0.1 (portfolio research project)"
+  request_delay_seconds: 1.5
+  html_cache_dir: "data/raw/html_cache"
+  timeout_seconds: 15
+  max_pages_per_category: 20
+  search_page_cache_ttl_seconds: 21600   # 6 hours
+  detail_page_cache_ttl_seconds: 604800  # 7 days
+  max_retries: 2
+  retry_backoff_seconds: 2.0
+
+collection_homedy:
+  source_name: "homedy"
+  base_url: "https://homedy.com"
+  search_paths:
+    - "/ban-dat-tp-ho-chi-minh"
+    - "/ban-nha-rieng-tp-ho-chi-minh"
+    - "/ban-can-ho-tp-ho-chi-minh"
+  user_agent: "HCMCLandIntelligenceBot/0.1 (portfolio research project)"
+  request_delay_seconds: 1.5
+  html_cache_dir: "data/raw/html_cache"
+  timeout_seconds: 15
+  max_pages_per_category: 20
+  search_page_cache_ttl_seconds: 21600   # 6 hours
+  detail_page_cache_ttl_seconds: 604800  # 7 days
+  max_retries: 2
+  retry_backoff_seconds: 2.0

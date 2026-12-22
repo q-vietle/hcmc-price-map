@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>HCMC Land Value Intelligence</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; font-family: -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+  #map { position: absolute; top: 0; bottom: 0; width: 100%; }
+  * { box-sizing: border-box; }
+
+  .panel {
+    position: absolute;
+    z-index: 1;
+    background: rgba(255, 255, 255, 0.97);
+    border-radius: 8px;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.25);
+    padding: 12px 14px;
+    font-size: 13px;
+    color: #1a1a1a;
+  }
+  #controls { top: 12px; left: 12px; width: 220px; max-height: calc(100vh - 24px); overflow-y: auto; }
+  #controls h1 { font-size: 15px; margin: 0 0 8px; }
+  #controls label { display: block; margin-top: 10px; font-weight: 600; }
+  #controls select { margin-top: 4px; width: 100%; font-size: 13px; padding: 4px; }
+  #controls .toggle-row { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+  #controls .toggle-row label { margin: 0; font-weight: 400; display: flex; align-items: center; }
+  #controls h3 { font-size: 11px; margin: 12px 0 2px; color: #555; text-transform: uppercase; letter-spacing: 0.03em; }
+  #mode-note { margin-top: 10px; padding: 8px; border-radius: 6px; font-size: 12px; line-height: 1.4; background: #e8f0fe; color: #1a3a6b; }
+  .swatch { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; flex: none; }
+
+  #legend { bottom: 24px; left: 12px; width: 200px; max-height: 50vh; overflow-y: auto; }
+  #legend h2 { font-size: 12px; margin: 0 0 6px; text-transform: uppercase; letter-spacing: 0.03em; color: #555; }
+  #legend h2.legend-section { margin-top: 10px; }
+  #legend-scale { height: 12px; border-radius: 3px; background: linear-gradient(to right, #fff5eb, #fd8d3c, #7f2704); }
+  #legend-labels { display: flex; justify-content: space-between; font-size: 11px; margin-top: 4px; color: #444; }
+  #legend-empty { font-size: 12px; color: #777; }
+  .legend-symbol-row { display: flex; align-items: flex-start; gap: 6px; font-size: 11px; color: #444; margin-top: 4px; line-height: 1.35; }
+  .legend-symbol-row .swatch { margin-top: 2px; }
+  .legend-symbol-row .swatch.square { border-radius: 2px; }
+  .legend-symbol-row .swatch.ring { width: 9px; height: 9px; border-radius: 50%; background: transparent; border: 2px solid #8a5a00; }
+  #legend-toggle-btn { display: none; }
+  #legend-close-btn { display: none; }
+
+  #popup { max-width: 220px; font-size: 12px; line-height: 1.5; }
+  #popup .price { font-size: 15px; font-weight: 700; }
+  #popup .caveat { font-size: 11px; color: #a33; margin-top: 4px; }
+  .maplibregl-popup-content { border-radius: 8px; }
+
+  /* Right-side flow panel: area -> property list -> property detail/comparables */
+  #flow-panel {
+    top: 12px; right: 12px; bottom: 12px; width: 340px;
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  #flow-panel h2 { font-size: 14px; margin: 0 0 6px; }
+  #flow-panel h3 { font-size: 12px; margin: 10px 0 4px; color: #444; text-transform: uppercase; letter-spacing: 0.03em; }
+  #flow-body { overflow-y: auto; flex: 1; }
+  #flow-empty { color: #777; font-size: 13px; line-height: 1.5; }
+  .back-btn { background: none; border: 1px solid #ccc; border-radius: 6px; padding: 4px 10px; font-size: 12px; cursor: pointer; margin-bottom: 8px; }
+  .back-btn:hover { background: #f0f0f0; }
+  .back-btn:focus-visible, select:focus-visible, .prop-row:focus-visible { outline: 2px solid #1a73e8; outline-offset: 1px; }
+
+  .stat-row { display: flex; justify-content: space-between; font-size: 12.5px; padding: 2px 0; }
+  .stat-row .label { color: #555; }
+  .stat-row .value { font-weight: 600; }
+  .caution { font-size: 11.5px; color: #7a1f13; background: #fdecea; border-radius: 6px; padding: 6px 8px; margin: 6px 0; line-height: 1.4; }
+
+  .dist-bar-track { position: relative; height: 10px; background: #eee; border-radius: 5px; margin: 8px 0 4px; }
+  .dist-bar-fill { position: absolute; top: 0; bottom: 0; background: #fd8d3c; border-radius: 5px; }
+  .dist-bar-median { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #7f2704; }
+  .dist-bar-labels { display: flex; justify-content: space-between; font-size: 10.5px; color: #666; }
+
+  .prop-list { list-style: none; margin: 0; padding: 0; }
+  .prop-row { display: block; width: 100%; text-align: left; background: none; border: none; border-bottom: 1px solid #eee; padding: 7px 2px; cursor: pointer; font-size: 12.5px; font-family: inherit; }
+  .prop-row:hover { background: #f7f7f7; }
+  .prop-row .pid { color: #888; font-size: 11px; }
+  .prop-card { border-bottom: 1px solid #eee; padding: 8px 2px; }
+  .prop-card .prop-head { font-size: 12.5px; font-weight: 600; margin-bottom: 3px; }
+  .listing-row { display: flex; flex-wrap: wrap; gap: 2px 8px; font-size: 12px; padding: 1px 0; }
+  .listing-row .src { color: #1a3a6b; font-weight: 600; min-width: 74px; }
+  .listing-row .dt { color: #999; font-size: 11px; }
+  .prop-unverified { color: #a33; font-size: 10.5px; }
+
+  .comp-row { border-bottom: 1px solid #eee; padding: 6px 2px; font-size: 12px; }
+  .comp-row .rank { color: #999; font-size: 10.5px; }
+
+  .estimate-box { border: 1px solid #d8e6ff; background: #f2f7ff; border-radius: 8px; padding: 10px; margin-top: 8px; }
+  .estimate-box .headline { font-size: 17px; font-weight: 700; color: #1a3a6b; }
+  .abstain-box { border: 1px solid #f3c9c2; background: #fdf2f0; border-radius: 8px; padding: 10px; margin-top: 8px; font-size: 12.5px; color: #7a1f13; }
+
+  #status-banner { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 2; }
+  #status-banner.error { background: #fdecea; color: #7a1f13; }
+  #status-banner.hidden { display: none; }
+
+  @media (max-width: 760px) {
+    #controls { width: calc(100% - 24px); max-height: 54vh; }
+    /* Fixed top AND bottom (not just max-height) so the panel always
+       reserves a visible ~42vh band regardless of content length --
+       a short "chon mot vung" placeholder was otherwise collapsing to
+       a sliver pinned to the screen edge (found via real device-width
+       screenshot, T34's own point of this check). */
+    #flow-panel { left: 12px; right: 12px; width: auto; top: 58vh; bottom: 12px; }
+    /* Legend hidden by default on mobile (no room beside the map) --
+       #legend-toggle-btn in #controls reveals it as a full-width
+       overlay via the "open" class, since the confusion between price
+       cells/district dots/metro/amenity dots this legend explains is
+       just as real on a phone as on desktop. */
+    #legend { display: none; }
+    #legend.open {
+      display: block; position: fixed; top: 8vh; left: 12px; right: 12px; bottom: auto;
+      width: auto; max-height: 76vh; z-index: 5;
+    }
+    #legend-toggle-btn { display: inline-block; }
+    #legend.open #legend-close-btn { display: inline-block; }
+  }
+</style>
+</head>
+<body>
+
+<div id="map" role="application" aria-label="Bản đồ giá bất động sản HCMC"></div>
+
+<div id="status-banner" class="panel hidden" role="status" aria-live="polite"></div>
+
+<div id="controls" class="panel">
+  <h1>HCMC Land Value Intelligence</h1>
+
+  <label for="mode-select">Chế độ xem</label>
+  <select id="mode-select" aria-label="Chọn chế độ xem bản đồ">
+    <option value="market">Giá chào bán</option>
+    <option value="verification">Kiểm chứng ước tính (T25, thử nghiệm)</option>
+  </select>
+
+  <div id="verification-controls" style="display:none;">
+    <label for="protocol-select">Bài kiểm chứng</label>
+    <select id="protocol-select" aria-label="Chọn bài kiểm chứng">
+      <option value="within_district">Trong quận — đã có dữ liệu địa phương</option>
+      <option value="district_holdout">Ngoài quận — chưa có dữ liệu địa phương</option>
+    </select>
+    <label for="type-select">Loại bất động sản</label>
+    <select id="type-select" aria-label="Chọn loại bất động sản">
+      <option value="land">Đất</option>
+      <option value="house">Nhà</option>
+      <option value="apartment">Căn hộ</option>
+    </select>
+    <div id="verification-summary" style="font-size:11px;line-height:1.45;margin-top:7px;" aria-live="polite"></div>
+  </div>
+
+  <div id="market-type-controls">
+    <h3>Loại bất động sản (hiện cùng lúc)</h3>
+    <div class="toggle-row">
+      <input type="checkbox" id="type-toggle-land" checked />
+      <label for="type-toggle-land"><span class="swatch" style="background:#e53935;"></span>Đất</label>
+    </div>
+    <div class="toggle-row">
+      <input type="checkbox" id="type-toggle-house" checked />
+      <label for="type-toggle-house"><span class="swatch" style="background:#43a047;"></span>Nhà</label>
+    </div>
+    <div class="toggle-row">
+      <input type="checkbox" id="type-toggle-apartment" checked />
+      <label for="type-toggle-apartment"><span class="swatch" style="background:#1e88e5;"></span>Căn hộ</label>
+    </div>
+  </div>
+
+  <div class="toggle-row" id="metro-toggle-row">
+    <input type="checkbox" id="metro-toggle" />
+    <label for="metro-toggle"><span class="swatch" style="background:#8e24aa;"></span>Hiện ga Metro Line 1</label>
+  </div>
+
+  <h3>Tiện ích (OpenStreetMap)</h3>
+  <div class="toggle-row">
+    <input type="checkbox" id="amenity-school-toggle" data-category="school" />
+    <label for="amenity-school-toggle"><span class="swatch" style="background:#ffb300;"></span>Trường học</label>
+  </div>
+  <div class="toggle-row">
+    <input type="checkbox" id="amenity-hospital-toggle" data-category="hospital" />
+    <label for="amenity-hospital-toggle"><span class="swatch" style="background:#616161;"></span>Bệnh viện</label>
+  </div>
+  <div class="toggle-row">
+    <input type="checkbox" id="amenity-market-toggle" data-category="market" />
+    <label for="amenity-market-toggle"><span class="swatch" style="background:#bf360c;"></span>Chợ / siêu thị</label>
+  </div>
+  <div class="toggle-row">
+    <input type="checkbox" id="amenity-park-toggle" data-category="park" />
+    <label for="amenity-park-toggle"><span class="swatch" style="background:#00897b;"></span>Công viên</label>
+  </div>
+
+  <button type="button" class="back-btn" id="legend-toggle-btn" style="margin-top:12px; width:100%;">Xem chú giải bản đồ</button>
+
+  <div id="mode-note">
+    Giá chào bán quan sát được (asking price) theo từng nguồn đã thu thập.
+    Không phải giá giao dịch đã xác minh.
+  </div>
+</div>
+
+<div id="legend" class="panel">
+  <button type="button" id="legend-close-btn" class="back-btn" style="float:right;">✕</button>
+
+  <div id="legend-price-section">
+    <h2>Giá / m² (VND) -- theo loại BĐS, thang màu theo property cấp đường phố (giá chính xác)</h2>
+    <div id="legend-content"></div>
+  </div>
+
+  <div id="legend-error-section" style="display:none;">
+    <h2>Sai số ước tính held-out (|% lệch giá|)</h2>
+    <div id="error-legend-scale" style="height:12px; border-radius:3px; background:linear-gradient(to right, #1a9850, #fee08b, #d73027);"></div>
+    <div id="legend-labels" style="display:flex; justify-content:space-between; font-size:11px; margin-top:4px; color:#444;"><span>0%</span><span>≥100%</span></div>
+    <div class="legend-symbol-row" style="margin-top:6px;">Chấm nhỏ = một ca có vị trí cấp đường (STREET), vẫn là vị trí gần đúng.</div>
+    <div class="legend-symbol-row"><span class="swatch" style="background:#8a5a00;"></span>Chấm lớn = nhóm trong quận có dữ liệu cấp phường/quận; vị trí đại diện gần đúng, màu theo MedAPE nhóm.</div>
+    <div class="legend-symbol-row"><span class="swatch" style="background:#9299a1;"></span>Xám = không đủ điều kiện ước tính hoặc chưa chấm được sai số.</div>
+    <div class="legend-symbol-row">Chỉ hiện ca test của bài kiểm chứng đang chọn. Sai số đối chiếu giá chào bán quan sát, không phải giá giao dịch. Hai bài dùng tập test khác nhau.</div>
+  </div>
+</div>
+
+<div id="flow-panel" class="panel">
+  <div id="flow-body">
+    <div id="flow-empty">
+      Chọn một chấm trên bản đồ để xem danh sách property và giá theo
+      từng nguồn đã thu thập.
+    </div>
+  </div>
+</div>
+
+<script>
+const HCMC_CENTER = [106.70, 10.78];
+const TYPE_LABELS = { land: "Đất", house: "Nhà", apartment: "Căn hộ" };
+const PROPERTY_TYPES = ["land", "house", "apartment"];
+// Same idea as AMENITY_CATEGORIES' per-category color, applied to
+// market-mode price layers -- one hue per property type (independent
+// price domain per type, see priceDomain()) so land/house/apartment can
+// all be shown on the map AT THE SAME TIME (user request: hiện chung,
+// dùng thang màu khác nhau, để bản đồ nhìn dày hơn) without their very
+// different price scales getting mashed into one shared gradient.
+//
+// Recolored 2026-09-19 (user: "chon lai mau cho dat nha va can ho la 3
+// mau co ban de khoi bi overlap hoac kho nhin khi ve heat") -- the old
+// orange/blue/purple set put land and apartment close enough in hue
+// (both warm-adjacent-to-cool via orange->purple) that overlapping,
+// semi-transparent heat-cloud blobs could blend into a muddy color with
+// no clear type. Red/green/blue are the 3 hues maximally spread apart
+// (120 degrees each) on the color wheel, which is what actually
+// minimizes that blending ambiguity, not just "3 different colors".
+const PROPERTY_TYPE_COLORS = {
+  land: { swatch: "#e53935", stops: [[0.00, [255, 235, 238]], [0.25, [239, 154, 154]], [0.50, [229, 57, 53]], [0.75, [183, 28, 28]], [1.00, [98, 10, 10]]] },
+  house: { swatch: "#43a047", stops: [[0.00, [232, 245, 233]], [0.25, [165, 214, 167]], [0.50, [67, 160, 71]], [0.75, [27, 94, 32]], [1.00, [10, 40, 12]]] },
+  apartment: { swatch: "#1e88e5", stops: [[0.00, [227, 242, 253]], [0.25, [144, 202, 249]], [0.50, [30, 136, 229]], [0.75, [13, 71, 161]], [1.00, [6, 30, 70]]] },
+};
+// Recolored 2026-09-19 alongside metro's marker (user: "doi mau ga
+// metro, truong hoc, benh vien, cho/sieu thi va cong vien de khong bi
+// trung 3 mau cua dat nha va can ho") -- purple/amber/gray/rust/teal,
+// none of which sit in the red/green/blue hue zones PROPERTY_TYPE_COLORS
+// now uses, so an amenity dot next to a price dot/heat-cloud never
+// reads as "the same category, different shade".
+const AMENITY_CATEGORIES = [
+  { key: "school", label: "Trường học", color: "#ffb300" },
+  { key: "hospital", label: "Bệnh viện", color: "#616161" },
+  { key: "market", label: "Chợ / siêu thị", color: "#bf360c" },
+  { key: "park", label: "Công viên", color: "#00897b" },
+];
+
+const map = new maplibregl.Map({
+  container: "map",
+  style: "https://tiles.openfreemap.org/styles/liberty",
+  center: HCMC_CENTER,
+  zoom: 11,
+});
+map.addControl(new maplibregl.NavigationControl(), "top-right");
+
+let popup = null;
+let state = { manifest: null, properties: [], streetPoints: null, wardLayer: null, districtLayer: null, priceSurface: null, metro: null, pois: null, verification: null, verificationManifest: null };
+let verificationDetailRequest = 0;
+const PROTOCOL_LABELS = { within_district: "Trong quận", district_holdout: "Ngoài quận" };
+const QA_FLAG_LABELS = {
+  contains_comparables_under_review: "Có bất động sản so sánh cần kiểm tra",
+  possible_duplicate_across_split: "Nghi trùng bất động sản giữa tập train và test",
+  source_area_conflict: "Diện tích giữa các trường nguồn mâu thuẫn",
+  source_price_conflict: "Giá giữa các trường nguồn mâu thuẫn",
+};
+const EXCLUSION_LABELS = {
+  missing_price_snapshot: "Chưa có snapshot giá chào bán đủ điều kiện",
+  property_grouping_unverified: "Nhóm tin được ghép thành bất động sản chưa được xác minh",
+};
+const MODE_NOTES = {
+  market: "Giá chào bán quan sát được (asking price) theo từng nguồn đã thu thập. Không phải giá giao dịch đã xác minh.",
+  verification: "Đối chiếu với giá chào bán đã đóng băng tại lần đánh giá. Comparable chỉ lấy từ train của bài đang chọn. Hai bài có tập test khác nhau; chưa kiểm định theo thời gian.",
+};
+
+function formatVnd(value) {
+  if (value === null || value === undefined) return "n/a";
+  return Math.round(value).toLocaleString("vi-VN");
+}
+
+function showStatus(message, isError) {
+  const el = document.getElementById("status-banner");
+  el.textContent = message;
+  el.className = "panel" + (isError ? " error" : "");
+}
+function hideStatus() {
+  document.getElementById("status-banner").className = "panel hidden";
+}
+
+function colorScaleFor(t, stops) {
+  for (let i = 0; i < stops.length - 1; i++) {
+    const [t0, c0] = stops[i];
+    const [t1, c1] = stops[i + 1];
+    if (t >= t0 && t <= t1) {
+      const f = (t - t0) / (t1 - t0);
+      const c = c0.map((v, idx) => Math.round(v + f * (c1[idx] - v)));
+      return `rgb(${c[0]},${c[1]},${c[2]})`;
+    }
+  }
+  const last = stops[stops.length - 1][1];
+  return `rgb(${last[0]},${last[1]},${last[2]})`;
+}
+
+function buildFillColorExpression(min, max, stops, flatColor, field) {
+  if (min === max) return flatColor;
+  const steps = 8;
+  const expr = ["interpolate", ["linear"], ["get", field]];
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    expr.push(min + t * (max - min), colorScaleFor(t, stops));
+  }
+  return expr;
+}
+
+function priceDomain(geojson, propertyType, field) {
+  const values = geojson.features
+    .filter(f => f.properties.property_type === propertyType)
+    .map(f => f.properties[field])
+    .filter(v => v !== null && v !== undefined);
+  return values.length === 0 ? null : [Math.min(...values), Math.max(...values)];
+}
+
+function updateLegend(selectedTypes) {
+  const content = document.getElementById("legend-content");
+  if (!selectedTypes.length) {
+    content.innerHTML = '<div id="legend-empty">Chưa chọn loại bất động sản nào</div>';
+    return;
+  }
+  content.innerHTML = selectedTypes.map(type => {
+    const domain = priceDomain(state.streetPoints, type, "price_per_m2");
+    const cfg = PROPERTY_TYPE_COLORS[type];
+    const gradientCss = cfg.stops.map(([t, c]) => `rgb(${c[0]},${c[1]},${c[2]})`).join(", ");
+    if (!domain) {
+      return `<div style="margin-top:6px;"><div style="font-size:11px; font-weight:600; color:#333;">${TYPE_LABELS[type]}</div><div id="legend-empty">Không có dữ liệu</div></div>`;
+    }
+    return `
+      <div style="margin-top:6px;">
+        <div style="font-size:11px; font-weight:600; color:#333;">${TYPE_LABELS[type]}</div>
+        <div style="height:10px; border-radius:3px; background:linear-gradient(to right, ${gradientCss});"></div>
+        <div style="display:flex; justify-content:space-between; font-size:10.5px; color:#444; margin-top:2px;"><span>${formatVnd(domain[0])}</span><span>${formatVnd(domain[1])}</span></div>
+      </div>
+    `;
+  }).join("");
+}
+
+// Street points are ONE property, exact location, exact price --
+// ward/district markers are APPROXIMATE anchors summarizing many
+// properties (median + IQR), never a specific property's real location.
+function areaMarkerPopupHtml(props) {
+  const isDistrict = props.geo_precision_tier === "DISTRICT_APPROXIMATE";
+  const label = isDistrict ? "Trung vị cấp quận (vị trí gần đúng)" : "Trung vị cấp phường (vị trí gần đúng)";
+  return `
+    <div id="popup">
+      <div>${label} (${TYPE_LABELS[props.property_type] || props.property_type})</div>
+      <div class="price">${formatVnd(props.median_price_per_m2)} VND/m²</div>
+      <div>IQR: ${formatVnd(props.price_per_m2_q25)} – ${formatVnd(props.price_per_m2_q75)}</div>
+      <div>${props.n_properties} property độc lập</div>
+      <div class="caveat">Chỉ có vị trí cấp ${isDistrict ? "quận" : "phường"} -- điểm hiển thị là gần đúng, không phải vị trí property thật. Nhấn để xem danh sách.</div>
+    </div>
+  `;
+}
+
+function streetPointPopupHtml(props) {
+  const listings = decodedArray(props.listings);
+  const multiNote = listings.length > 1
+    ? `<div class="caveat">${listings.length} tin đăng, giá khác nhau giữa các nguồn -- nhấn để xem danh sách từng nguồn.</div>`
+    : "";
+  return `
+    <div id="popup">
+      <div>Giá thật của property này (${TYPE_LABELS[props.property_type] || props.property_type})</div>
+      <div class="price">${formatVnd(props.price_per_m2)} VND/m²</div>
+      <div>${formatVnd(props.price_total)} VND tổng · ${props.area_m2 ?? "?"} m²</div>
+      <div>${props.ward || props.district || "Vị trí cấp đường"}</div>
+      ${multiNote}
+      <div>Nhấn để xem danh sách.</div>
+    </div>
+  `;
+}
+
+function amenityPopupHtml(props) {
+  const cat = AMENITY_CATEGORIES.find(c => c.key === props.category);
+  const label = cat ? cat.label : props.category;
+  return `
+    <div id="popup">
+      <div style="font-weight:700;">${props.name || "(chưa rõ tên trên OSM)"}</div>
+      <div>${label}</div>
+      <div style="font-size:11px; color:#666; margin-top:4px;">Nguồn: OpenStreetMap · node ${props.osm_id}</div>
+      <div style="font-size:11px; color:#666;">Ngày thu thập dữ liệu: ${props.fetched_at ? props.fetched_at.slice(0, 10) : "n/a"}</div>
+    </div>
+  `;
+}
+
+async function fetchJsonOrThrow(path) {
+  const res = await fetch(path);
+  if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`);
+  return res.json();
+}
+
+async function loadData() {
+  showStatus("Đang tải dữ liệu bản đồ…", false);
+  const [manifest, properties, streetPoints, ward, district, priceSurface, metro, pois, verification, verificationManifest] = await Promise.all([
+    fetchJsonOrThrow("data/manifest.json"),
+    fetchJsonOrThrow("data/properties_index.json"),
+    fetchJsonOrThrow("data/observed_points.geojson"),
+    fetchJsonOrThrow("data/observed_ward.geojson"),
+    fetchJsonOrThrow("data/observed_district.geojson"),
+    fetchJsonOrThrow("data/price_surface.geojson"),
+    fetchJsonOrThrow("data/metro_stations.geojson"),
+    fetchJsonOrThrow("data/pois.geojson"),
+    fetchJsonOrThrow("data/verification.geojson"),
+    fetchJsonOrThrow("data/verification_manifest.json"),
+  ]);
+  state = { manifest, properties, streetPoints, wardLayer: ward, districtLayer: district, priceSurface, metro, pois, verification, verificationManifest };
+  hideStatus();
+}
+
+// Ward/district markers are map pins (user 2026-09-19: "phan trung vi
+// cap phuong, quan nen de dau pin"), not dots, so an approximate-area
+// median reads differently from an exact street-level dot. A symbol
+// layer can't data-drive an image's own colour, so each type gets a
+// small set of pre-drawn pins, one per step of its price gradient, and
+// `pinIconExpression` picks the step for a marker's median price.
+const PIN_STEPS = 9;
+
+function drawPinImage(fillCss) {
+  const w = 40, h = 56;
+  const canvas = document.createElement("canvas");
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  ctx.beginPath();
+  ctx.moveTo(20, 54);
+  ctx.bezierCurveTo(20, 54, 4, 34, 4, 20);
+  ctx.arc(20, 20, 16, Math.PI, 0);
+  ctx.bezierCurveTo(36, 34, 20, 54, 20, 54);
+  ctx.closePath();
+  ctx.fillStyle = fillCss;
+  ctx.fill();
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = "rgba(40,40,40,0.8)";
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(20, 20, 6, 0, Math.PI * 2);
+  ctx.fillStyle = "#fff";
+  ctx.fill();
+  return ctx.getImageData(0, 0, w, h);
+}
+
+function ensurePinImages(type, cfg) {
+  for (let i = 0; i < PIN_STEPS; i++) {
+    const name = `pin-${type}-${i}`;
+    if (!map.hasImage(name)) map.addImage(name, drawPinImage(colorScaleFor(i / (PIN_STEPS - 1), cfg.stops)), { pixelRatio: 2 });
+  }
+}
+
+function pinIconExpression(type, min, max, field) {
+  if (min === max) return `pin-${type}-${Math.floor(PIN_STEPS / 2)}`;
+  const expr = ["step", ["get", field], `pin-${type}-0`];
+  for (let i = 1; i < PIN_STEPS; i++) {
+    expr.push(min + ((i - 0.5) / (PIN_STEPS - 1)) * (max - min), `pin-${type}-${i}`);
+  }
+  return expr;
+}
+
+function marketLayerIds(type) {
+  return [`heat-${type}`, `street-points-${type}`, `ward-points-${type}`, `district-points-${type}`];
+}
+
+function selectedMarketTypes() {
+  return PROPERTY_TYPES.filter(t => document.getElementById(`type-toggle-${t}`)?.checked);
+}
+
+// A price "cloud" (user request 2026-09-19: "kieu dam may heatmap...
+// nhu ban do luong mua" -- like a weather rainfall heatmap), sourced
+// from price_surface.geojson -- an adaptive-bandwidth Gaussian KDE over
+// log(price/m2) on H3 res-8 cell centroids, PRE-COMPUTED server-side
+// (src/geospatial/price_kde.py), not MapLibre's own built-in
+// density-only `heatmap` layer type. Rendered as heavily-blurred circles
+// (`circle-blur`) rather than the native `heatmap` layer TYPE because
+// MapLibre's heatmap-opacity/heatmap-color only accept zoom expressions,
+// never a per-feature data expression -- and the whole point of the
+// surface's `confidence` field (from price_kde.py's minimum-support
+// mask + fixed-radius support count) is a PER-CELL opacity, which only
+// circle-opacity (fully data-driven) can actually express.
+function priceSurfaceColorExpression(min, max, stops) {
+  if (min === max) return `rgb(${stops[stops.length - 1][1].join(",")})`;
+  const expr = ["interpolate", ["linear"], ["get", "smoothed_log_price_per_m2"]];
+  stops.forEach(([t, c]) => expr.push(min + t * (max - min), `rgb(${c.join(",")})`));
+  return expr;
+}
+
+// Confidence (0-1, from price_kde.py's SUPPORT_RADIUS_KM count) drives
+// opacity directly -- a cell with barely enough support to clear the
+// minimum-support mask is barely visible; a well-supported cell is
+// close to fully opaque. Capped below 1 so the cloud never fully hides
+// the basemap/dots even at maximum confidence.
+const PRICE_SURFACE_OPACITY_EXPR = ["interpolate", ["linear"], ["get", "confidence"], 0, 0.05, 1, 0.65];
+
+// One set of layers PER property type, shown simultaneously (user
+// request: hiện nhà/đất/căn hộ cùng lúc, dùng thang màu khác nhau cho
+// từng loại để bản đồ nhìn dày hơn) -- each type keeps its OWN price
+// domain/gradient (PROPERTY_TYPE_COLORS) rather than one shared scale,
+// since land/house/apartment VND-per-m2 ranges are not comparable.
+//
+// Redesigned 2026-09-19 (user request: "hien gia chinh xac tai dia
+// diem do... khong lam o luoi nhu hien tai nua" -- no more grid cells):
+// three point/marker layers per type, one per geocode precision tier --
+// street points are ONE property's own exact price at its real
+// coordinate; ward/district markers stay the OLD approximate-anchor
+// aggregate treatment, since WARD precision shares one geocode
+// reference point across many properties (see src/export_map_data.py's
+// build_ward_geojson docstring) and is not honestly an "exact" point.
+function refreshLayer() {
+  const showAreaMarkerPopup = (e) => {
+    map.getCanvas().style.cursor = "pointer";
+    if (popup) popup.remove();
+    popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false }).setLngLat(e.lngLat).setHTML(areaMarkerPopupHtml(e.features[0].properties)).addTo(map);
+  };
+  const showStreetPointPopup = (e) => {
+    map.getCanvas().style.cursor = "pointer";
+    if (popup) popup.remove();
+    popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false }).setLngLat(e.lngLat).setHTML(streetPointPopupHtml(e.features[0].properties)).addTo(map);
+  };
+  const clearCursor = () => { map.getCanvas().style.cursor = ""; if (popup) { popup.remove(); popup = null; } };
+
+  PROPERTY_TYPES.forEach(type => {
+    const cfg = PROPERTY_TYPE_COLORS[type];
+    const heatFiltered = { type: "FeatureCollection", features: state.priceSurface.features.filter(f => f.properties.property_type === type) };
+    const streetFiltered = { type: "FeatureCollection", features: state.streetPoints.features.filter(f => f.properties.property_type === type) };
+    const wardFiltered = { type: "FeatureCollection", features: state.wardLayer.features.filter(f => f.properties.property_type === type) };
+    const districtFiltered = { type: "FeatureCollection", features: state.districtLayer.features.filter(f => f.properties.property_type === type) };
+    const heatSourceId = `heat-src-${type}`;
+    const streetSourceId = `street-points-src-${type}`;
+    const wardSourceId = `ward-markers-${type}`;
+    const districtSourceId = `district-markers-${type}`;
+    const [heatLayerId, streetLayerId, wardLayerId, districtLayerId] = marketLayerIds(type);
+
+    if (map.getSource(heatSourceId)) {
+      map.getSource(heatSourceId).setData(heatFiltered);
+      map.getSource(streetSourceId).setData(streetFiltered);
+      map.getSource(wardSourceId).setData(wardFiltered);
+      map.getSource(districtSourceId).setData(districtFiltered);
+    } else {
+      // Added in ascending precision order so the smallest/most-specific
+      // (street points) render on top of ward/district markers, with
+      // the heat cloud underneath everything. Rendered as heavily
+      // blurred circles (not MapLibre's native `heatmap` layer type --
+      // see priceSurfaceColorExpression's comment for why), sized well
+      // PAST the H3 res-8 cell spacing (~530m) so neighboring cells'
+      // circles overlap heavily instead of leaving visible seams
+      // between them -- widened further 2026-09-19 (user: "blend the
+      // effect more"). circle-blur above 1 keeps feathering the edge
+      // past "centerpoint only" (MapLibre doesn't clamp it at 1).
+      map.addSource(heatSourceId, { type: "geojson", data: heatFiltered });
+      map.addLayer({
+        id: heatLayerId, type: "circle", source: heatSourceId,
+        paint: {
+          "circle-radius": ["interpolate", ["linear"], ["zoom"], 10, 30, 14, 70, 17, 120],
+          "circle-blur": 1.6,
+          "circle-color": cfg.swatch,
+          "circle-opacity": PRICE_SURFACE_OPACITY_EXPR,
+        },
+      });
+      // Street tier is a plain dot at a real location; ward/district are
+      // pins (approximate area medians). Marker size is fixed, not scaled by count.
+      // Pins anchor at their tip, so the tip sits on the (approximate)
+      // anchor coordinate; overlap is allowed so no pin is hidden.
+      ensurePinImages(type, cfg);
+      const pinLayout = {
+        "icon-image": `pin-${type}-${Math.floor(PIN_STEPS / 2)}`,
+        "icon-anchor": "bottom", "icon-size": 0.85,
+        "icon-allow-overlap": true, "icon-ignore-placement": true,
+      };
+      map.addSource(districtSourceId, { type: "geojson", data: districtFiltered });
+      map.addLayer({ id: districtLayerId, type: "symbol", source: districtSourceId, layout: { ...pinLayout } });
+      map.addSource(wardSourceId, { type: "geojson", data: wardFiltered });
+      map.addLayer({ id: wardLayerId, type: "symbol", source: wardSourceId, layout: { ...pinLayout } });
+      map.addSource(streetSourceId, { type: "geojson", data: streetFiltered });
+      map.addLayer({
+        id: streetLayerId, type: "circle", source: streetSourceId,
+        paint: {
+          "circle-radius": 5, "circle-color": cfg.swatch, "circle-opacity": 0.85,
+          "circle-stroke-color": "#fff", "circle-stroke-width": 1,
+        },
+      });
+
+      map.on("mousemove", districtLayerId, showAreaMarkerPopup);
+      map.on("mouseleave", districtLayerId, clearCursor);
+      map.on("click", districtLayerId, (e) => selectArea("district", e.features[0].properties.area_label, type, e.features[0].properties));
+
+      map.on("mousemove", wardLayerId, showAreaMarkerPopup);
+      map.on("mouseleave", wardLayerId, clearCursor);
+      map.on("click", wardLayerId, (e) => selectArea("ward", e.features[0].properties.area_label, type, e.features[0].properties));
+
+      map.on("mousemove", streetLayerId, showStreetPointPopup);
+      map.on("mouseleave", streetLayerId, clearCursor);
+      map.on("click", streetLayerId, (e) => selectStreetPoint(e, type, streetLayerId));
+    }
+
+    const heatLogValues = heatFiltered.features.map(f => f.properties.smoothed_log_price_per_m2);
+    if (heatLogValues.length > 0) {
+      const heatMin = Math.min(...heatLogValues), heatMax = Math.max(...heatLogValues);
+      map.setPaintProperty(heatLayerId, "circle-color", priceSurfaceColorExpression(heatMin, heatMax, cfg.stops));
+    }
+
+    const wardDomain = priceDomain(state.wardLayer, type, "median_price_per_m2");
+    if (wardDomain) map.setLayoutProperty(wardLayerId, "icon-image", pinIconExpression(type, wardDomain[0], wardDomain[1], "median_price_per_m2"));
+    const districtDomain = priceDomain(state.districtLayer, type, "median_price_per_m2");
+    if (districtDomain) map.setLayoutProperty(districtLayerId, "icon-image", pinIconExpression(type, districtDomain[0], districtDomain[1], "median_price_per_m2"));
+    const streetDomain = priceDomain(state.streetPoints, type, "price_per_m2");
+    map.setPaintProperty(streetLayerId, "circle-color", streetDomain ? buildFillColorExpression(streetDomain[0], streetDomain[1], cfg.stops, cfg.swatch, "price_per_m2") : "#ccc");
+  });
+
+  updateLegend(selectedMarketTypes());
+}
+
+// A street point's real-world coordinate can coincide with ANOTHER
+// property's (same building/same street segment, both genuinely
+// STREET-precision -- found in real data up to 5 properties on one
+// point) -- MapLibre's click event only ever returns the topmost
+// feature, so query a small pixel box and list every property under it.
+function selectStreetPoint(e, propertyType, layerId) {
+  const px = 6;
+  const box = [[e.point.x - px, e.point.y - px], [e.point.x + px, e.point.y + px]];
+  const ids = [...new Set(map.queryRenderedFeatures(box, { layers: [layerId] }).map(f => f.properties.property_id))];
+  const matches = ids.map(id => state.properties.find(p => p.property_id === id)).filter(Boolean);
+  showPropertyList(
+    `${matches.length} property tại điểm này (${TYPE_LABELS[propertyType]})`,
+    "Vị trí cấp đường phố. Mỗi property liệt kê giá theo từng nguồn đã thu thập.",
+    matches,
+  );
+}
+
+function updateMarketLayerVisibility() {
+  const mode = document.getElementById("mode-select").value;
+  const selected = new Set(selectedMarketTypes());
+  PROPERTY_TYPES.forEach(type => {
+    const visible = mode === "market" && selected.has(type);
+    marketLayerIds(type).forEach(id => { if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", visible ? "visible" : "none"); });
+  });
+}
+
+function onMarketTypeToggleChange() {
+  updateMarketLayerVisibility();
+  updateLegend(selectedMarketTypes());
+}
+
+function refreshMetroLayer() {
+  const show = document.getElementById("metro-toggle").checked;
+  if (!map.getSource("metro-stations")) {
+    map.addSource("metro-stations", { type: "geojson", data: state.metro });
+    map.addLayer({ id: "metro-points", type: "circle", source: "metro-stations", paint: { "circle-radius": 5, "circle-color": "#8e24aa", "circle-stroke-color": "#fff", "circle-stroke-width": 1.5 } });
+    map.addLayer({ id: "metro-labels", type: "symbol", source: "metro-stations", layout: { "text-field": ["get", "name"], "text-size": 10, "text-offset": [0, 1.2], "text-anchor": "top" }, paint: { "text-color": "#1a3a6b", "text-halo-color": "#fff", "text-halo-width": 1 } });
+  }
+  const visibility = show ? "visible" : "none";
+  map.setLayoutProperty("metro-points", "visibility", visibility);
+  map.setLayoutProperty("metro-labels", "visibility", visibility);
+}
+
+function refreshAmenityLayers() {
+  if (!map.getSource("amenities")) {
+    map.addSource("amenities", { type: "geojson", data: state.pois });
+    const showAmenityPopupAndCursor = (e) => {
+      map.getCanvas().style.cursor = "pointer";
+      if (popup) popup.remove();
+      popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false }).setLngLat(e.lngLat).setHTML(amenityPopupHtml(e.features[0].properties)).addTo(map);
+    };
+    const clearAmenityCursor = () => { map.getCanvas().style.cursor = ""; if (popup) { popup.remove(); popup = null; } };
+    AMENITY_CATEGORIES.forEach(cat => {
+      const layerId = `amenity-${cat.key}`;
+      map.addLayer({
+        id: layerId, type: "circle", source: "amenities",
+        filter: ["==", ["get", "category"], cat.key],
+        layout: { visibility: "none" },
+        paint: { "circle-radius": 4.5, "circle-color": cat.color, "circle-opacity": 0.85, "circle-stroke-color": "#fff", "circle-stroke-width": 1 },
+      });
+      map.on("mousemove", layerId, showAmenityPopupAndCursor);
+      map.on("mouseleave", layerId, clearAmenityCursor);
+    });
+  }
+  AMENITY_CATEGORIES.forEach(cat => {
+    const checked = document.getElementById(`amenity-${cat.key}-toggle`).checked;
+    map.setLayoutProperty(`amenity-${cat.key}`, "visibility", checked ? "visible" : "none");
+  });
+}
+
+// ---- "Kiểm chứng ước tính" (T25 held-out verification) mode ----
+
+function verificationErrorColorExpression(input) {
+  // Missing errors are neither zero nor a large error: show them in grey.
+  return ["case", ["==", input, null], "#9299a1",
+    ["interpolate", ["linear"], ["coalesce", input, 0], 0, "#1a9850", 0.25, "#91cf60", 0.5, "#fee08b", 0.75, "#fc8d59", 1.0, "#d73027"]];
+}
+
+function escapeText(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+}
+
+function decodedArray(value) {
+  if (Array.isArray(value)) return value;
+  try { const decoded = JSON.parse(value || "[]"); return Array.isArray(decoded) ? decoded : []; } catch (_) { return []; }
+}
+
+function verificationCountText(props) {
+  return `${props.n_scored}/${props.n_total} ca đã chấm · ${props.n_abstained} không ước tính · ${props.n_excluded} chưa chấm`;
+}
+
+function refreshVerificationSummary() {
+  const protocol = document.getElementById("protocol-select").value;
+  const propertyType = document.getElementById("type-select").value;
+  const meta = state.verificationManifest.protocols[protocol];
+  const segment = meta.segments[propertyType];
+  const question = protocol === "within_district"
+    ? "Giữ lại một phần property trong từng quận × loại BĐS."
+    : "Giữ lại toàn bộ quận khỏi tập train.";
+  document.getElementById("verification-summary").innerHTML = `
+    <div>${question}</div><strong>${verificationCountText(segment)}</strong>
+    <div>${segment.n_map_subjects} ca có vị trí để vẽ · ${segment.n_unplotted} chưa thể đặt lên bản đồ</div>
+    <div>${segment.n_qa_flagged} ca có cờ cần kiểm tra dữ liệu</div>
+    <div>Đóng băng: ${escapeText(meta.frozen_at.slice(0, 10))}</div>`;
+}
+
+function verificationPopupHtml(props) {
+  if (props.kind === "district_aggregate") {
+    const medape = (props.medape_pct === null || props.medape_pct === undefined) ? "n/a" : props.medape_pct + "%";
+    return `
+      <div id="popup">
+        <div style="font-weight:700;">${escapeText(props.district)} (${TYPE_LABELS[props.property_type] || escapeText(props.property_type)})</div>
+        <div>${PROTOCOL_LABELS[props.protocol]} · ${verificationCountText(props)}</div>
+        <div>MedAPE nhóm: ${medape}</div>
+        <div class="caveat">Nhóm dữ liệu cấp ${props.geo_precision === "WARD" ? "phường" : "quận"} trong quận, điểm đại diện gần đúng. Nhấn xem từng ca.</div>
+      </div>
+    `;
+  }
+  const tierLabel = props.tier_used === "same_district" ? "Tier A (cùng quận)" : props.tier_used === "citywide_fallback" ? "Tier B (toàn thành, dự phòng)" : "—";
+  const errText = props.status === "abstained" ? "Không đủ điều kiện ước tính"
+    : (props.abs_pct_error !== null && props.abs_pct_error !== undefined ? (props.abs_pct_error * 100).toFixed(1) + "% lệch so với giá chào bán" : "Chưa chấm được sai số");
+  return `
+    <div id="popup">
+      <div style="font-weight:700;">${TYPE_LABELS[props.property_type] || escapeText(props.property_type)} · ${escapeText(props.district || "?")}</div>
+      <div>${errText}</div>
+      <div style="font-size:11px; color:#666;">${PROTOCOL_LABELS[props.protocol]} · ${tierLabel}</div>
+      <div class="caveat">${props.geo_precision === "EXACT" ? "Vị trí có tọa độ xác định" : "Vị trí gần đúng cấp đường, không phải tọa độ căn nhà"}.</div>
+      <div>Nhấn để xem chi tiết đối chiếu.</div>
+    </div>
+  `;
+}
+
+// Plain-JS mirror of verificationErrorColorExpression's ramp, for cases
+// (the district-aggregate layer) where precomputing a color STRING per
+// feature client-side is simpler and safer than a MapLibre style
+// expression: wrapping verificationErrorColorExpression(...) around an
+// already-coalesced/divided sub-expression made MapLibre statically
+// infer that sub-expression's type as strictly "number", so its OWN
+// internal `== null` guard became a `number == null` comparison --
+// invalid per the style spec and a hard runtime error ("Cannot compare
+// types 'number' and 'null'"), not just a rendering glitch, so the
+// WHOLE map failed to load whenever any district-aggregate group had a
+// null medape_pct (an excluded/abstained-only group).
+function errorRampColor(t) {
+  const stops = [[0, [26, 152, 80]], [0.25, [145, 207, 96]], [0.5, [254, 224, 139]], [0.75, [252, 141, 89]], [1.0, [215, 48, 39]]];
+  const clamped = Math.max(0, Math.min(1, t));
+  for (let i = 0; i < stops.length - 1; i++) {
+    const [t0, c0] = stops[i], [t1, c1] = stops[i + 1];
+    if (clamped >= t0 && clamped <= t1) {
+      const f = t1 === t0 ? 0 : (clamped - t0) / (t1 - t0);
+      const c = c0.map((v, idx) => Math.round(v + f * (c1[idx] - v)));
+      return `rgb(${c[0]},${c[1]},${c[2]})`;
+    }
+  }
+  return "rgb(215,48,39)";
+}
+const GREY_NO_ERROR = "#9299a1";
+
+function refreshVerificationLayer() {
+  const propertyType = document.getElementById("type-select").value;
+  const protocol = document.getElementById("protocol-select").value;
+  const filtered = state.verification.features.filter(f => f.properties.property_type === propertyType && f.properties.protocol === protocol);
+  refreshVerificationSummary();
+  const pointFeatures = { type: "FeatureCollection", features: filtered.filter(f => f.properties.kind === "point") };
+  const aggFeatures = {
+    type: "FeatureCollection",
+    features: filtered.filter(f => f.properties.kind === "district_aggregate").map(f => {
+      const medape = f.properties.medape_pct;
+      const color = (medape === null || medape === undefined) ? GREY_NO_ERROR : errorRampColor(medape / 100);
+      return { ...f, properties: { ...f.properties, district_agg_color: color } };
+    }),
+  };
+
+  const pointSource = map.getSource("verification-points-src");
+  if (pointSource) {
+    pointSource.setData(pointFeatures);
+    map.getSource("verification-agg-src").setData(aggFeatures);
+    return;
+  }
+
+  map.addSource("verification-points-src", { type: "geojson", data: pointFeatures });
+  map.addLayer({
+    id: "verification-points", type: "circle", source: "verification-points-src",
+    layout: { visibility: "none" },
+    paint: {
+      "circle-radius": 5,
+      "circle-color": verificationErrorColorExpression(["get", "abs_pct_error"]),
+      "circle-opacity": 0.9,
+      "circle-stroke-color": "#333", "circle-stroke-width": 1,
+    },
+  });
+
+  map.addSource("verification-agg-src", { type: "geojson", data: aggFeatures });
+  map.addLayer({
+    id: "verification-district-agg", type: "circle", source: "verification-agg-src",
+    layout: { visibility: "none" },
+    paint: {
+      "circle-radius": ["interpolate", ["linear"], ["get", "n_total"], 1, 8, 40, 22],
+      "circle-color": ["get", "district_agg_color"],
+      "circle-stroke-color": "#fff", "circle-stroke-width": 1.5, "circle-opacity": 0.85,
+    },
+  });
+
+  const showVerifPopupAndCursor = (e) => {
+    map.getCanvas().style.cursor = "pointer";
+    if (popup) popup.remove();
+    popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false }).setLngLat(e.lngLat).setHTML(verificationPopupHtml(e.features[0].properties)).addTo(map);
+  };
+  const clearVerifCursor = () => { map.getCanvas().style.cursor = ""; if (popup) { popup.remove(); popup = null; } };
+
+  map.on("mousemove", "verification-points", showVerifPopupAndCursor);
+  map.on("mouseleave", "verification-points", clearVerifCursor);
+  map.on("click", "verification-points", (e) => selectVerificationProperty(e.features[0].properties.detail_path, null));
+
+  map.on("mousemove", "verification-district-agg", showVerifPopupAndCursor);
+  map.on("mouseleave", "verification-district-agg", clearVerifCursor);
+  map.on("click", "verification-district-agg", (e) => selectVerificationArea(e.features[0].properties));
+}
+
+function applyLayerVisibilityForMode() {
+  const mode = document.getElementById("mode-select").value;
+  const verifVis = mode === "verification" ? "visible" : "none";
+  updateMarketLayerVisibility();
+  ["verification-points", "verification-district-agg"].forEach(id => { if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", verifVis); });
+  document.getElementById("legend-price-section").style.display = mode === "market" ? "block" : "none";
+  document.getElementById("legend-error-section").style.display = mode === "verification" ? "block" : "none";
+  document.getElementById("verification-controls").style.display = mode === "verification" ? "block" : "none";
+  document.getElementById("market-type-controls").style.display = mode === "market" ? "block" : "none";
+  document.getElementById("mode-note").textContent = MODE_NOTES[mode];
+}
+
+function onModeChange() {
+  verificationDetailRequest++;
+  if (popup) { popup.remove(); popup = null; }
+  applyLayerVisibilityForMode();
+  const mode = document.getElementById("mode-select").value;
+  if (mode === "market") resetFlowPanel();
+  else document.getElementById("flow-body").innerHTML = '<div id="flow-empty">Chọn điểm đại diện một nhóm trong quận hoặc chấm vị trí gần đúng cấp đường để đối chiếu giá chào bán với ước tính. Kết quả chỉ thuộc bài kiểm chứng đang chọn.</div>';
+}
+
+// ---- Market flow: click a dot -> list of properties with the price
+// each collected source quoted ----
+
+const SOURCE_LABELS = { mogi_vn: "mogi.vn", muaban_net: "muaban.net", homedy: "homedy.com" };
+
+function resetFlowPanel() {
+  document.getElementById("flow-body").innerHTML = `
+    <div id="flow-empty">
+      Chọn một chấm trên bản đồ để xem danh sách property và giá theo
+      từng nguồn đã thu thập.
+    </div>`;
+}
+
+function listingRowsHtml(prop) {
+  const listings = [...(prop.listings || [])].sort((a, b) => (a.price_per_m2_vnd || 0) - (b.price_per_m2_vnd || 0));
+  if (listings.length === 0) {
+    return '<div class="listing-row" style="color:#777;">Chưa có nguồn giá</div>';
+  }
+  return listings.map(l => `
+    <div class="listing-row">
+      <span class="src">${escapeText(SOURCE_LABELS[l.source] || l.source)}</span>
+      <span class="val">${formatVnd(l.price_per_m2_vnd)} VND/m² · ${formatVnd(l.total_price_vnd)} VND</span>
+      ${l.event_at ? `<span class="dt">${escapeText(l.event_at.slice(0, 10))}</span>` : ""}
+    </div>`).join("");
+}
+
+function showPropertyList(title, subtitle, properties) {
+  const listHtml = properties.length === 0
+    ? '<p style="color:#777;">Không có property nào trong nhóm này.</p>'
+    : `<ul class="prop-list">${properties.map(p => `
+        <li class="prop-card">
+          <div class="prop-head">${escapeText(p.district || "Chưa rõ quận")} · ${p.area_m2 ?? "?"} m²${p.bedrooms ? " · " + p.bedrooms + " PN" : ""}</div>
+          ${listingRowsHtml(p)}
+          ${p.has_unverified_members ? '<div class="prop-unverified">Nhóm ghép chưa xác minh đầy đủ</div>' : ""}
+        </li>`).join("")}</ul>`;
+  document.getElementById("flow-body").innerHTML = `
+    <h2>${escapeText(title)}</h2>
+    <p style="color:#777; font-size:12px;">${escapeText(subtitle)}</p>
+    ${listHtml}
+  `;
+}
+
+function selectArea(kind, key, propertyType) {
+  const precision = kind === "ward" ? "WARD" : "DISTRICT";
+  const matches = state.properties.filter(p =>
+    p.property_type === propertyType && p.geo_precision === precision && p.price_per_m2_median !== null &&
+    (kind === "ward" ? p.ward_full === key : p.district === key)
+  );
+  showPropertyList(
+    `${key} (${TYPE_LABELS[propertyType]}) -- ${matches.length} property`,
+    `Chỉ xác định được vị trí tới cấp ${kind === "ward" ? "phường" : "quận"}, chấm trên bản đồ là vị trí đại diện gần đúng.`,
+    matches,
+  );
+}
+
+// ---- "Kiểm chứng ước tính" flow: same area -> list -> detail shape as
+// the market-price flow above, but the source data and detail payload
+// are held-out T25 evaluations (src/export_verification_data.py), not
+// production estimates. ----
+
+function selectVerificationArea(props) {
+  verificationDetailRequest++;
+  const areaLabel = `${escapeText(props.district)} (${TYPE_LABELS[props.property_type] || escapeText(props.property_type)})`;
+  const subjects = decodedArray(props.subjects);
+  const listHtml = `<ul class="prop-list">${subjects.map(subject => `
+    <li>
+      <button class="prop-row" data-detail-path="${escapeText(subject.detail_path)}">
+        <div class="pid">${escapeText(subject.property_id)}</div>
+        <div>${subject.abs_pct_error == null ? (subject.status === "abstained" ? "Không đủ điều kiện ước tính" : "Chưa chấm được sai số") : `Lệch ${(subject.abs_pct_error * 100).toFixed(1)}% so với giá chào bán`}</div>
+        ${subject.qa_flags?.length ? '<div class="prop-unverified">Có cờ cần kiểm tra dữ liệu</div>' : ''}
+      </button>
+    </li>`).join("")}</ul>`;
+
+  document.getElementById("flow-body").innerHTML = `
+    <h2>${areaLabel}</h2>
+    <div>${PROTOCOL_LABELS[props.protocol]} · ${escapeText(props.eval_split_version)}</div>
+    <div class="caution">Các ca có vị trí cấp ${props.geo_precision === "WARD" ? "phường" : "quận"} được gộp trong quận vào một điểm đại diện gần đúng, không phải vị trí từng căn.</div>
+    <h3>${verificationCountText(props)}</h3>
+    <div style="font-size:12px;">MedAPE: ${props.medape_pct == null ? "Chưa có sai số" : props.medape_pct + "%"} · ${props.n_qa_flagged} ca có cờ QA</div>
+    ${listHtml}
+  `;
+  document.querySelectorAll("#flow-body .prop-row").forEach(btn => {
+    btn.addEventListener("click", () => selectVerificationProperty(btn.dataset.detailPath, props));
+  });
+}
+
+async function selectVerificationProperty(detailPath, backProps) {
+  const request = ++verificationDetailRequest;
+  const flowBody = document.getElementById("flow-body");
+  const backBtnHtml = backProps ? `<button class="back-btn" id="back-btn">← Quay lại danh sách</button>` : "";
+  const rebindBack = () => { if (backProps) document.getElementById("back-btn").addEventListener("click", () => selectVerificationArea(backProps)); };
+
+  flowBody.innerHTML = `${backBtnHtml}<p>Đang tải dữ liệu kiểm chứng…</p>`;
+  rebindBack();
+
+  let detail = null;
+  let loadError = null;
+  try {
+    detail = await fetchJsonOrThrow(`data/${detailPath}`);
+  } catch (err) {
+    loadError = err;
+  }
+  if (request !== verificationDetailRequest) return;
+
+  if (loadError) {
+    flowBody.innerHTML = `${backBtnHtml}<div class="caution">Không tải được dữ liệu (${escapeText(loadError.message)}). Thử tải lại trang.</div>`;
+    rebindBack();
+    return;
+  }
+
+  const tierLabel = detail.tier_used === "same_district" ? "Tier A -- so sánh cùng quận"
+    : detail.tier_used === "citywide_fallback" ? "Tier B -- toàn thành phố (dự phòng, không đủ trong quận)" : "—";
+  const detailHtml = `
+    <h3>Kiểm chứng ước tính (held-out)</h3>
+    <div class="stat-row"><span class="label">Mã property</span><span class="value">${escapeText(detail.property_id)}</span></div>
+    <div class="stat-row"><span class="label">Loại</span><span class="value">${TYPE_LABELS[detail.property_type] || escapeText(detail.property_type || "Chưa rõ")}</span></div>
+    <div class="stat-row"><span class="label">Quận/huyện</span><span class="value">${escapeText(detail.district || "Chưa rõ")}</span></div>
+    <div class="stat-row"><span class="label">Độ chính xác vị trí</span><span class="value">${escapeText(detail.geo_precision || "UNKNOWN")}</span></div>
+    <div class="stat-row"><span class="label">Phương pháp</span><span class="value">${tierLabel}</span></div>
+    <div class="stat-row"><span class="label">Bài kiểm chứng</span><span class="value">${PROTOCOL_LABELS[detail.protocol]}</span></div>
+    <div style="font-size:11px;overflow-wrap:anywhere;">Split: ${escapeText(detail.eval_split_version)}<br>Lần chạy: ${escapeText(detail.run_id)}<br>Đóng băng: ${escapeText(detail.frozen_at)}</div>
+    <div class="caution">Giá đối chiếu là giá chào bán quan sát, chưa phải giá giao dịch. Comparable chỉ lấy từ tập train. Vị trí ${detail.geo_precision === "EXACT" ? "có tọa độ xác định" : "gần đúng; không xác định tọa độ căn nhà"}.</div>
+    ${detail.qa_flags?.length ? `<div class="caution"><strong>Cần kiểm tra dữ liệu:</strong> ${detail.qa_flags.map(flag => escapeText(QA_FLAG_LABELS[flag] || flag)).join("; ")}. Nhãn giá được giữ nguyên trong đánh giá.</div>` : ""}
+    <div class="estimate-box"><div style="font-size:11px; color:#1a3a6b;">Giá chào bán quan sát đã đóng băng</div><div class="headline">${formatVnd(detail.actual_price_per_m2)} VND/m²</div></div>
+  `;
+
+  let resultHtml;
+  if (detail.status === "abstained") {
+    resultHtml = `<div class="abstain-box"><strong>Không đủ điều kiện ước tính held-out.</strong><br>Lý do: ${escapeText(detail.abstain_reason)}</div>`;
+  } else if (detail.status === "unscored" || detail.abs_pct_error == null) {
+    resultHtml = `<div class="abstain-box"><strong>Chưa chấm được sai số.</strong><br>Lý do: ${escapeText(EXCLUSION_LABELS[detail.exclusion_reason] || detail.exclusion_reason || "Thiếu giá hoặc thuộc tính để chấm điểm")}</div>`;
+  } else {
+    const pct = (detail.abs_pct_error * 100).toFixed(1);
+    const signedPct = (detail.signed_pct_error * 100).toFixed(1);
+    const comps = detail.displayed_comparables || [];
+    const compListHtml = comps.map((c, i) => `
+      <div class="comp-row">
+        <span class="rank">#${i + 1}</span> ${escapeText(c.district || "?")} · ${escapeText(c.area_m2)} m² ${c.bedrooms ? "· " + escapeText(c.bedrooms) + " PN" : ""}<br>
+        <span class="pid">${escapeText(c.property_id || "")}</span><br>
+        Giá chào bán: ${formatVnd(c.raw_price_per_m2)} VND/m² · Sau điều chỉnh diện tích: ${formatVnd(c.adjusted_price_per_m2)} VND/m²
+        ${c.qa_flags?.length ? `<div class="prop-unverified">Cần kiểm tra: ${c.qa_flags.map(flag => escapeText(QA_FLAG_LABELS[flag] || flag)).join("; ")}</div>` : ""}
+      </div>
+    `).join("");
+    resultHtml = `
+      <div class="estimate-box">
+        <div style="font-size:11px; color:#1a3a6b;">Giá ước tính held-out</div>
+        <div class="headline">${formatVnd(detail.estimated_price_per_m2)} VND/m²</div>
+        <div style="font-size:12px; margin-top:4px;">Lệch <strong>${pct}%</strong> (${signedPct > 0 ? "+" : ""}${signedPct}% so với giá chào bán) · ${detail.n_comparables_used} comparable dùng để tính</div>
+      </div>
+      <h3>Comparable đã dùng (chỉ từ tập train)</h3>
+      ${compListHtml || '<p style="color:#777;">Không có comparable hiển thị.</p>'}
+    `;
+  }
+
+  flowBody.innerHTML = `${backBtnHtml}${detailHtml}${resultHtml}`;
+  rebindBack();
+}
+
+map.on("load", async () => {
+  try {
+    await loadData();
+    refreshLayer();
+    refreshMetroLayer();
+    refreshAmenityLayers();
+    refreshVerificationLayer();
+    applyLayerVisibilityForMode();
+    // type-select now only drives "Kiểm chứng ước tính" (verification
+    // mode still shows one property type at a time, unchanged) -- the
+    // market price map uses the checkboxes below instead, so all types
+    // can be shown together.
+    document.getElementById("type-select").addEventListener("change", () => {
+      refreshVerificationLayer();
+      onModeChange();
+    });
+    PROPERTY_TYPES.forEach(type => {
+      document.getElementById(`type-toggle-${type}`).addEventListener("change", onMarketTypeToggleChange);
+    });
+    document.getElementById("mode-select").addEventListener("change", onModeChange);
+    document.getElementById("protocol-select").addEventListener("change", () => {
+      refreshVerificationLayer();
+      onModeChange();
+    });
+    document.getElementById("metro-toggle").addEventListener("change", refreshMetroLayer);
+    AMENITY_CATEGORIES.forEach(cat => {
+      document.getElementById(`amenity-${cat.key}-toggle`).addEventListener("change", refreshAmenityLayers);
+    });
+    document.getElementById("legend-toggle-btn").addEventListener("click", () => {
+      document.getElementById("legend").classList.toggle("open");
+    });
+    document.getElementById("legend-close-btn").addEventListener("click", () => {
+      document.getElementById("legend").classList.remove("open");
+    });
+  } catch (err) {
+    showStatus("Không tải được dữ liệu bản đồ: " + err.message, true);
+  }
+});
+
+map.on("error", (e) => {
+  showStatus("Lỗi bản đồ: " + (e && e.error ? e.error.message : "không xác định"), true);
+});
+</script>
+
+</body>
+</html>

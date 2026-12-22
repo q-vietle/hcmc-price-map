@@ -1,0 +1,9 @@
+{
+  "content_sha256": {
+    "inputs.json": "9b909aacd1103d0be4deaacbaa2603e8fbd6223fc2fd7670239c9c7e74024e0f",
+    "results.json": "9005091509a92d2a590fd8a83fc41ca2bbebe4d69cc9d6ea8273a7e4fd14c187",
+    "summary.json": "3ba686e231adfe9f3b4495fca6f245b9c453e714079b859831544bd27c61c00e"
+  },
+  "run_id": "within-district-20260918",
+  "schema_version": 1
+}

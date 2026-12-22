@@ -1,0 +1,10 @@
+type,method,median_error_pct,low,high,tested_per_split,districts
+apartment,"K most similar listings, without probable repeats",19.86,16.11,27.03,56.12,16
+apartment,"All listings in the district, without probable repeats",20.76,17.33,26.52,56.12,16
+apartment,"District median, without probable repeats",21.76,16.38,33.16,56.12,16
+house,"K most similar listings, without probable repeats",26.03,20.56,39.46,39.61,12
+house,"All listings in the district, without probable repeats",30.48,24.01,42.24,39.61,12
+house,"District median, without probable repeats",29.63,23.5,41.16,39.61,12
+land,"K most similar listings, without probable repeats",33.77,24.89,41.97,72.71,12
+land,"All listings in the district, without probable repeats",45.62,31.76,54.7,72.71,12
+land,"District median, without probable repeats",38.51,28.58,50.24,72.71,12

@@ -1,0 +1,15 @@
+-- Migration 014 (T18/T19 P0 fix): make a snapshot's dependence on an
+-- unverified grouping visible ON THE SNAPSHOT ITSELF, not just on the
+-- membership row that fed it.
+--
+-- Bug this fixes: migration 013 added match_confidence='high_unverified'
+-- so a multi-member property missing project_name_raw on at least one
+-- listing (is_disqualified() can't rule out a cross-project false merge
+-- without it) would be visibly flagged as suspect. But T19's
+-- sync_price_events()/persist_snapshot() never read match_confidence at
+-- all -- an 'high_unverified' group's listings still fed price events
+-- and a price_median exactly like an ordinary trusted 'high' group. The
+-- new label made the GROUPING look suspicious without stopping the
+-- resulting AGGREGATE from looking exactly as trustworthy as any other
+-- snapshot to a downstream reader.
+ALTER TABLE property_snapshots ADD COLUMN IF NOT EXISTS has_unverified_members BOOLEAN NOT NULL DEFAULT false;

@@ -1,0 +1,69 @@
+{
+  "map": {
+    "listings_with_a_price": 971,
+    "websites": 3,
+    "properties": 1023,
+    "with_asking_price": 940,
+    "with_estimate": 998,
+    "collection_dates_utc": [
+      "2026-09-12",
+      "2026-09-16",
+      "2026-09-17",
+      "2026-09-18"
+    ],
+    "comparables_per_estimate": {
+      "apartment": 8,
+      "house": 12,
+      "land": 12
+    },
+    "positions_dropped": 155
+  },
+  "matching": {
+    "properties_with_several_listings": 39,
+    "split": 20,
+    "new_properties": 22,
+    "applied": true
+  },
+  "positions_outside_the_stated_district_pct": {
+    "WARD": 22.1,
+    "DISTRICT": 12.2,
+    "STREET": 1.0
+  },
+  "priced_properties_in_the_frozen_set": {
+    "land": 305,
+    "apartment": 240,
+    "house": 182
+  },
+  "usable_in_the_test": {
+    "land": 290,
+    "apartment": 223,
+    "house": 160
+  },
+  "median_million_per_m2_by_section": {
+    "apartment": 50,
+    "house on a main street": 194,
+    "house in an alley": 110,
+    "villa": 160,
+    "land on a main street": 148,
+    "plot in a project": 88,
+    "residential plot": 70,
+    "warehouse land": 26,
+    "farmland": 4
+  },
+  "land_below_10_million": {
+    "plots": 40,
+    "listed_as_farmland": 13
+  },
+  "plots_in_the_wrong_unit": {
+    "plots": 3,
+    "size_m2": 3500,
+    "million_per_m2": 0.1,
+    "district_median_million": 86,
+    "times_too_low": 900.0
+  },
+  "median_error_pct_without_listings_in_the_district": {
+    "apartment": 30,
+    "house": 38,
+    "land": 70
+  }
+}

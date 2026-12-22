@@ -1,0 +1,9 @@
+{
+  "content_sha256": {
+    "inputs.json": "44f7a45b60523cd1c306f834d5db0ec8710185b379cee3b1d5666360237cfb99",
+    "results.json": "4d2fe53dd38195cd498d3fdcf612ea9d7e9000dc0ef8473c1e431ecb26060476",
+    "summary.json": "b65c7c899c689d3386d66d2ab54fc5ba0d725ef1dc9b705173a2b59ed0ca38ce"
+  },
+  "run_id": "district-holdout-20260918",
+  "schema_version": 1
+}

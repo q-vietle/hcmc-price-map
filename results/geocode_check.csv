@@ -1,0 +1,4 @@
+geo_precision,positions,inside,outside,outside_pct,median_km_outside
+WARD,456,355,101,22.1,4.4
+DISTRICT,436,383,53,12.2,5.8
+STREET,97,95,1,1.0,0.7

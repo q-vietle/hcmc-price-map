@@ -1,0 +1,698 @@
+{
+  "elasticity": {
+    "apartment": {
+      "frontage_n_obs": null,
+      "frontage_slope": null,
+      "k": 8,
+      "n_obs": 164,
+      "slope": 0.5589581008211881,
+      "slope_with_frontage": null
+    },
+    "house": {
+      "frontage_n_obs": 35,
+      "frontage_slope": 0.29199029628368944,
+      "k": 12,
+      "n_obs": 126,
+      "slope": 0.07100330156239051,
+      "slope_with_frontage": -0.14421771214191545
+    },
+    "land": {
+      "frontage_n_obs": 95,
+      "frontage_slope": 1.359852831098554,
+      "k": 12,
+      "n_obs": 215,
+      "slope": -0.5911272938736909,
+      "slope_with_frontage": -1.015760145819838
+    }
+  },
+  "n_abstained": 0,
+  "n_estimated": 138,
+  "n_excluded": 22,
+  "n_test_total": 160,
+  "segments": {
+    "apartment": {
+      "by_district": {
+        "Huyện Nhà Bè": {
+          "abstain_reasons": {},
+          "coverage_rate": 1.0,
+          "eligible_coverage_rate": 1.0,
+          "excluded_reasons": {},
+          "mae_vnd_per_m2": 11393551,
+          "mape_pct": 20.97,
+          "medae_vnd_per_m2": 8708215,
+          "medape_pct": 12.13,
+          "n_abstained": 0,
+          "n_eligible": 7,
+          "n_estimated": 7,
+          "n_excluded": 0,
+          "n_test": 7,
+          "n_test_total": 7,
+          "signed_bias_pct_median": -12.08,
+          "tier_used_counts": {
+            "citywide_fallback": 7
+          }
+        },
+        "Quận 1": {
+          "abstain_reasons": {},
+          "coverage_rate": 0.2857,
+          "eligible_coverage_rate": 1.0,
+          "excluded_reasons": {
+            "missing_price_snapshot": 4,
+            "property_grouping_unverified": 1
+          },
+          "mae_vnd_per_m2": 38409175,
+          "mape_pct": 38.55,
+          "medae_vnd_per_m2": 38409175,
+          "medape_pct": 38.55,
+          "n_abstained": 0,
+          "n_eligible": 2,
+          "n_estimated": 2,
+          "n_excluded": 5,
+          "n_test": 7,
+          "n_test_total": 7,
+          "signed_bias_pct_median": -38.55,
+          "tier_used_counts": {
+            "citywide_fallback": 2
+          }
+        },
+        "Quận 4": {
+          "abstain_reasons": {},
+          "coverage_rate": 1.0,
+          "eligible_coverage_rate": 1.0,
+          "excluded_reasons": {},
+          "mae_vnd_per_m2": 30687603,
+          "mape_pct": 66.58,
+          "medae_vnd_per_m2": 29757081,
+          "medape_pct": 69.18,
+          "n_abstained": 0,
+          "n_eligible": 6,
+          "n_estimated": 6,
+          "n_excluded": 0,
+          "n_test": 6,
+          "n_test_total": 6,
+          "signed_bias_pct_median": 38.75,
+          "tier_used_counts": {
+            "citywide_fallback": 6
+          }
+        },
+        "Quận 7": {
+          "abstain_reasons": {},
+          "coverage_rate": 0.8667,
+          "eligible_coverage_rate": 1.0,
+          "excluded_reasons": {
+            "missing_price_snapshot": 2
+          },
+          "mae_vnd_per_m2": 30674849,
+          "mape_pct": 61.48,
+          "medae_vnd_per_m2": 21902433,
+          "medape_pct": 30.56,
+          "n_abstained": 0,
+          "n_eligible": 13,
+          "n_estimated": 13,
+          "n_excluded": 2,
+          "n_test": 15,
+          "n_test_total": 15,
+          "signed_bias_pct_median": -20.28,
+          "tier_used_counts": {
+            "citywide_fallback": 13
+          }
+        },
+        "Quận 8": {
+          "abstain_reasons": {},
+          "coverage_rate": 1.0,
+          "eligible_coverage_rate": 1.0,
+          "excluded_reasons": {},
+          "mae_vnd_per_m2": 12735557,
+          "mape_pct": 41.11,
+          "medae_vnd_per_m2": 11761604,
+          "medape_pct": 20.93,
+          "n_abstained": 0,
+          "n_eligible": 13,
+          "n_estimated": 13,
+          "n_excluded": 0,
+          "n_test": 13,
+          "n_test_total": 13,
+          "signed_bias_pct_median": 14.77,
+          "tier_used_counts": {
+            "citywide_fallback": 13
+          }
+        }
+      },
+      "by_geo_precision": {
+        "DISTRICT": {
+          "abstain_reasons": {},
+          "coverage_rate": 1.0,
+          "eligible_coverage_rate": 1.0,
+          "excluded_reasons": {},
+          "mae_vnd_per_m2": 18821868,
+          "mape_pct": 46.41,
+          "medae_vnd_per_m2": 15324395,
+          "medape_pct": 19.68,
+          "n_abstained": 0,
+          "n_eligible": 10,
+          "n_estimated": 10,
+          "n_excluded": 0,
+          "n_test": 10,
+          "n_test_total": 10,
+          "signed_bias_pct_median": -12.1,
+          "tier_used_counts": {
+            "citywide_fallback": 10
+          }
+        },
+        "STREET": {
+          "abstain_reasons": {},
+          "coverage_rate": 0.4444,
+          "eligible_coverage_rate": 1.0,
+          "excluded_reasons": {
+            "missing_price_snapshot": 4,
+            "property_grouping_unverified": 1
+          },
+          "mae_vnd_per_m2": 18133408,
+          "mape_pct": 24.85,
+          "medae_vnd_per_m2": 11715749,
+          "medape_pct": 21.05,
+          "n_abstained": 0,
+          "n_eligible": 4,
+          "n_estimated": 4,
+          "n_excluded": 5,
+          "n_test": 9,
+          "n_test_total": 9,
+          "signed_bias_pct_median": -21.05,
+          "tier_used_counts": {
+            "citywide_fallback": 4
+          }
+        },
+        "WARD": {
+          "abstain_reasons": {},
+          "coverage_rate": 0.9394,
+          "eligible_coverage_rate": 1.0,
+          "excluded_reasons": {
+            "missing_price_snapshot": 2
+          },
+          "mae_vnd_per_m2": 22448412,
+          "mape_pct": 51.78,
+          "medae_vnd_per_m2": 16064142,
+          "medape_pct": 36.9,
+          "n_abstained": 0,
+          "n_eligible": 31,
+          "n_estimated": 31,
+          "n_excluded": 2,
+          "n_test": 33,
+          "n_test_total": 33,
+          "signed_bias_pct_median": 14.77,
+          "tier_used_counts": {
+            "citywide_fallback": 31
+          }
+        }
+      },
+      "by_tier_used": {
+        "(none)": {
+          "abstain_reasons": {},
+          "coverage_rate": 0.0,
+          "eligible_coverage_rate": null,
+          "excluded_reasons": {
+            "missing_price_snapshot": 6,
+            "property_grouping_unverified": 1
+          },
+          "n_abstained": 0,
+          "n_eligible": 0,
+          "n_estimated": 0,
+          "n_excluded": 7,
+          "n_test": 7,
+          "n_test_total": 7
+        },
+        "citywide_fallback": {
+          "abstain_reasons": {},
+          "coverage_rate": 1.0,
+          "eligible_coverage_rate": 1.0,
+          "excluded_reasons": {},
+          "mae_vnd_per_m2": 21258957,
+          "mape_pct": 48.19,
+          "medae_vnd_per_m2": 14758155,
+          "medape_pct": 30.43,
+          "n_abstained": 0,
+          "n_eligible": 45,
+          "n_estimated": 45,
+          "n_excluded": 0,
+          "n_test": 45,
+          "n_test_total": 45,
+          "signed_bias_pct_median": 1.5,
+          "tier_used_counts": {
+            "citywide_fallback": 45
+          }
+        }
+      },
+      "overall": {
+        "abstain_reasons": {},
+        "coverage_rate": 0.8654,
+        "eligible_coverage_rate": 1.0,
+        "excluded_reasons": {
+          "missing_price_snapshot": 6,
+          "property_grouping_unverified": 1
+        },
+        "mae_vnd_per_m2": 21258957,
+        "mape_pct": 48.19,
+        "medae_vnd_per_m2": 14758155,
+        "medape_pct": 30.43,
+        "n_abstained": 0,
+        "n_eligible": 45,
+        "n_estimated": 45,
+        "n_excluded": 7,
+        "n_test": 52,
+        "n_test_total": 52,
+        "signed_bias_pct_median": 1.5,
+        "tier_used_counts": {
+          "citywide_fallback": 45
+        }
+      }
+    },
+    "house": {
+      "by_district": {
+        "Quận 11": {
+          "abstain_reasons": {},
+          "coverage_rate": 0.8182,
+          "eligible_coverage_rate": 1.0,
+          "excluded_reasons": {
+            "missing_price_snapshot": 2
+          },
+          "mae_vnd_per_m2": 75864092,
+          "mape_pct": 37.78,
+          "medae_vnd_per_m2": 76694266,
+          "medape_pct": 41.51,
+          "n_abstained": 0,
+          "n_eligible": 9,
+          "n_estimated": 9,
+          "n_excluded": 2,
+          "n_test": 11,
+          "n_test_total": 11,
+          "signed_bias_pct_median": -41.51,
+          "tier_used_counts": {
+            "citywide_fallback": 9
+          }
+        },
+        "Quận Gò Vấp": {
+          "abstain_reasons": {},
+          "coverage_rate": 0.9167,
+          "eligible_coverage_rate": 1.0,
+          "excluded_reasons": {
+            "missing_price_snapshot": 1
+          },
+          "mae_vnd_per_m2": 37205428,
+          "mape_pct": 41.68,
+          "medae_vnd_per_m2": 20957030,
+          "medape_pct": 18.42,
+          "n_abstained": 0,
+          "n_eligible": 11,
+          "n_estimated": 11,
+          "n_excluded": 1,
+          "n_test": 12,
+          "n_test_total": 12,
+          "signed_bias_pct_median": 9.18,
+          "tier_used_counts": {
+            "citywide_fallback": 11
+          }
+        },
+        "Quận Tân Bình": {
+          "abstain_reasons": {},
+          "coverage_rate": 0.6667,
+          "eligible_coverage_rate": 1.0,
+          "excluded_reasons": {
+            "missing_price_snapshot": 2,
+            "property_grouping_unverified": 1
+          },
+          "mae_vnd_per_m2": 85970867,
+          "mape_pct": 39.04,
+          "medae_vnd_per_m2": 67693087,
+          "medape_pct": 37.92,
+          "n_abstained": 0,
+          "n_eligible": 6,
+          "n_estimated": 6,
+          "n_excluded": 3,
+          "n_test": 9,
+          "n_test_total": 9,
+          "signed_bias_pct_median": -37.92,
+          "tier_used_counts": {
+            "citywide_fallback": 6
+          }
+        },
+        "Quận Tân Phú": {
+          "abstain_reasons": {},
+          "coverage_rate": 0.6,
+          "eligible_coverage_rate": 1.0,
+          "excluded_reasons": {
+            "missing_price_snapshot": 2
+          },
+          "mae_vnd_per_m2": 58015860,
+          "mape_pct": 36.08,
+          "medae_vnd_per_m2": 32817558,
+          "medape_pct": 39.78,
+          "n_abstained": 0,
+          "n_eligible": 3,
+          "n_estimated": 3,
+          "n_excluded": 2,
+          "n_test": 5,
+          "n_test_total": 5,
+          "signed_bias_pct_median": -20.99,
+          "tier_used_counts": {
+            "citywide_fallback": 3
+          }
+        }
+      },
+      "by_geo_precision": {
+        "DISTRICT": {
+          "abstain_reasons": {},
+          "coverage_rate": 0.8,
+          "eligible_coverage_rate": 1.0,
+          "excluded_reasons": {
+            "missing_price_snapshot": 4,
+            "property_grouping_unverified": 1
+          },
+          "mae_vnd_per_m2": 55877047,
+          "mape_pct": 83.71,
+          "medae_vnd_per_m2": 39237755,
+          "medape_pct": 34.85,
+          "n_abstained": 0,
+          "n_eligible": 20,
+          "n_estimated": 20,
+          "n_excluded": 5,
+          "n_test": 25,
+          "n_test_total": 25,
+          "signed_bias_pct_median": 3.04,
+          "tier_used_counts": {
+            "citywide_fallback": 20
+          }
+        },
+        "WARD": {
+          "abstain_reasons": {},
+          "coverage_rate": 0.7692,
+          "eligible_coverage_rate": 1.0,
+          "excluded_reasons": {
+            "missing_price_snapshot": 3
+          },
+          "mae_vnd_per_m2": 54315659,
+          "mape_pct": 29.26,
+          "medae_vnd_per_m2": 41224296,
+          "medape_pct": 27.35,
+          "n_abstained": 0,
+          "n_eligible": 10,
+          "n_estimated": 10,
+          "n_excluded": 3,
+          "n_test": 13,
+          "n_test_total": 13,
+          "signed_bias_pct_median": -27.35,
+          "tier_used_counts": {
+            "citywide_fallback": 10
+          }
+        }
+      },
+      "by_tier_used": {
+        "(none)": {
+          "abstain_reasons": {},
+          "coverage_rate": 0.0,
+          "eligible_coverage_rate": null,
+          "excluded_reasons": {
+            "missing_price_snapshot": 7,
+            "property_grouping_unverified": 1
+          },
+          "n_abstained": 0,
+          "n_eligible": 0,
+          "n_estimated": 0,
+          "n_excluded": 8,
+          "n_test": 8,
+          "n_test_total": 8
+        },
+        "citywide_fallback": {
+          "abstain_reasons": {},
+          "coverage_rate": 1.0,
+          "eligible_coverage_rate": 1.0,
+          "excluded_reasons": {},
+          "mae_vnd_per_m2": 57994991,
+          "mape_pct": 65.77,
+          "medae_vnd_per_m2": 48359747,
+          "medape_pct": 37.69,
+          "n_abstained": 0,
+          "n_eligible": 35,
+          "n_estimated": 35,
+          "n_excluded": 0,
+          "n_test": 35,
+          "n_test_total": 35,
+          "signed_bias_pct_median": -20.14,
+          "tier_used_counts": {
+            "citywide_fallback": 35
+          }
+        }
+      },
+      "overall": {
+        "abstain_reasons": {},
+        "coverage_rate": 0.814,
+        "eligible_coverage_rate": 1.0,
+        "excluded_reasons": {
+          "missing_price_snapshot": 7,
+          "property_grouping_unverified": 1
+        },
+        "mae_vnd_per_m2": 57994991,
+        "mape_pct": 65.77,
+        "medae_vnd_per_m2": 48359747,
+        "medape_pct": 37.69,
+        "n_abstained": 0,
+        "n_eligible": 35,
+        "n_estimated": 35,
+        "n_excluded": 8,
+        "n_test": 43,
+        "n_test_total": 43,
+        "signed_bias_pct_median": -20.14,
+        "tier_used_counts": {
+          "citywide_fallback": 35
+        }
+      }
+    },
+    "land": {
+      "by_district": {
+        "Huyện Hóc Môn": {
+          "abstain_reasons": {},
+          "coverage_rate": 1.0,
+          "eligible_coverage_rate": 1.0,
+          "excluded_reasons": {},
+          "mae_vnd_per_m2": 35857596,
+          "mape_pct": 220.46,
+          "medae_vnd_per_m2": 34648447,
+          "medape_pct": 124.39,
+          "n_abstained": 0,
+          "n_eligible": 18,
+          "n_estimated": 18,
+          "n_excluded": 0,
+          "n_test": 18,
+          "n_test_total": 18,
+          "signed_bias_pct_median": 124.39,
+          "tier_used_counts": {
+            "citywide_fallback": 18
+          }
+        },
+        "Quận Bình Thạnh": {
+          "abstain_reasons": {},
+          "coverage_rate": 0.8667,
+          "eligible_coverage_rate": 1.0,
+          "excluded_reasons": {
+            "missing_price_snapshot": 2
+          },
+          "mae_vnd_per_m2": 100568707,
+          "mape_pct": 61.5,
+          "medae_vnd_per_m2": 81669139,
+          "medape_pct": 55.2,
+          "n_abstained": 0,
+          "n_eligible": 13,
+          "n_estimated": 13,
+          "n_excluded": 2,
+          "n_test": 15,
+          "n_test_total": 15,
+          "signed_bias_pct_median": -55.2,
+          "tier_used_counts": {
+            "citywide_fallback": 13
+          }
+        },
+        "Quận Bình Tân": {
+          "abstain_reasons": {},
+          "coverage_rate": 0.9,
+          "eligible_coverage_rate": 1.0,
+          "excluded_reasons": {
+            "missing_price_snapshot": 2
+          },
+          "mae_vnd_per_m2": 28604426,
+          "mape_pct": 58.77,
+          "medae_vnd_per_m2": 24221224,
+          "medape_pct": 23.58,
+          "n_abstained": 0,
+          "n_eligible": 18,
+          "n_estimated": 18,
+          "n_excluded": 2,
+          "n_test": 20,
+          "n_test_total": 20,
+          "signed_bias_pct_median": 19.93,
+          "tier_used_counts": {
+            "citywide_fallback": 18
+          }
+        },
+        "Quận Phú Nhuận": {
+          "abstain_reasons": {},
+          "coverage_rate": 0.6667,
+          "eligible_coverage_rate": 1.0,
+          "excluded_reasons": {
+            "missing_price_snapshot": 3
+          },
+          "mae_vnd_per_m2": 157000580,
+          "mape_pct": 65.6,
+          "medae_vnd_per_m2": 160362192,
+          "medape_pct": 69.52,
+          "n_abstained": 0,
+          "n_eligible": 6,
+          "n_estimated": 6,
+          "n_excluded": 3,
+          "n_test": 9,
+          "n_test_total": 9,
+          "signed_bias_pct_median": -69.52,
+          "tier_used_counts": {
+            "citywide_fallback": 6
+          }
+        }
+      },
+      "by_geo_precision": {
+        "DISTRICT": {
+          "abstain_reasons": {},
+          "coverage_rate": 0.8919,
+          "eligible_coverage_rate": 1.0,
+          "excluded_reasons": {
+            "missing_price_snapshot": 4
+          },
+          "mae_vnd_per_m2": 39741526,
+          "mape_pct": 125.05,
+          "medae_vnd_per_m2": 27165250,
+          "medape_pct": 68.57,
+          "n_abstained": 0,
+          "n_eligible": 33,
+          "n_estimated": 33,
+          "n_excluded": 4,
+          "n_test": 37,
+          "n_test_total": 37,
+          "signed_bias_pct_median": 30.05,
+          "tier_used_counts": {
+            "citywide_fallback": 33
+          }
+        },
+        "STREET": {
+          "abstain_reasons": {},
+          "coverage_rate": 0.8,
+          "eligible_coverage_rate": 1.0,
+          "excluded_reasons": {
+            "missing_price_snapshot": 1
+          },
+          "mae_vnd_per_m2": 53679952,
+          "mape_pct": 47.6,
+          "medae_vnd_per_m2": 62694012,
+          "medape_pct": 52.35,
+          "n_abstained": 0,
+          "n_eligible": 4,
+          "n_estimated": 4,
+          "n_excluded": 1,
+          "n_test": 5,
+          "n_test_total": 5,
+          "signed_bias_pct_median": -52.35,
+          "tier_used_counts": {
+            "citywide_fallback": 4
+          }
+        },
+        "WARD": {
+          "abstain_reasons": {},
+          "coverage_rate": 0.913,
+          "eligible_coverage_rate": 1.0,
+          "excluded_reasons": {
+            "missing_price_snapshot": 2
+          },
+          "mae_vnd_per_m2": 94794933,
+          "mape_pct": 123.36,
+          "medae_vnd_per_m2": 57531557,
+          "medape_pct": 73.13,
+          "n_abstained": 0,
+          "n_eligible": 21,
+          "n_estimated": 21,
+          "n_excluded": 2,
+          "n_test": 23,
+          "n_test_total": 23,
+          "signed_bias_pct_median": -47.19,
+          "tier_used_counts": {
+            "citywide_fallback": 21
+          }
+        }
+      },
+      "by_tier_used": {
+        "(none)": {
+          "abstain_reasons": {},
+          "coverage_rate": 0.0,
+          "eligible_coverage_rate": null,
+          "excluded_reasons": {
+            "missing_price_snapshot": 7
+          },
+          "n_abstained": 0,
+          "n_eligible": 0,
+          "n_estimated": 0,
+          "n_excluded": 7,
+          "n_test": 7,
+          "n_test_total": 7
+        },
+        "citywide_fallback": {
+          "abstain_reasons": {},
+          "coverage_rate": 1.0,
+          "eligible_coverage_rate": 1.0,
+          "excluded_reasons": {},
+          "mae_vnd_per_m2": 60635927,
+          "mape_pct": 119.1,
+          "medae_vnd_per_m2": 41590111,
+          "medape_pct": 70.05,
+          "n_abstained": 0,
+          "n_eligible": 58,
+          "n_estimated": 58,
+          "n_excluded": 0,
+          "n_test": 58,
+          "n_test_total": 58,
+          "signed_bias_pct_median": 9.56,
+          "tier_used_counts": {
+            "citywide_fallback": 58
+          }
+        }
+      },
+      "overall": {
+        "abstain_reasons": {},
+        "coverage_rate": 0.8923,
+        "eligible_coverage_rate": 1.0,
+        "excluded_reasons": {
+          "missing_price_snapshot": 7
+        },
+        "mae_vnd_per_m2": 60635927,
+        "mape_pct": 119.1,
+        "medae_vnd_per_m2": 41590111,
+        "medape_pct": 70.05,
+        "n_abstained": 0,
+        "n_eligible": 58,
+        "n_estimated": 58,
+        "n_excluded": 7,
+        "n_test": 65,
+        "n_test_total": 65,
+        "signed_bias_pct_median": 9.56,
+        "tier_used_counts": {
+          "citywide_fallback": 58
+        }
+      }
+    }
+  },
+  "suspected_duplicate_groups": [
+    {
+      "assignments": {
+        "prop_140435ead9d54c76b35a": "train",
+        "prop_336dad146de54681b18f": "train",
+        "prop_65b5346c35994a06b568": "train"
+      },
+      "crosses_train_test": false,
+      "group_id": "LAND-IDENTITY-001",
+      "status": "needs_review"
+    }
+  ]
+}

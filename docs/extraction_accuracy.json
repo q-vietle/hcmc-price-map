@@ -1,0 +1,48 @@
+{
+  "labels": "74 listings labelled by an AI model on 2026-09-16, not by a person",
+  "comparison": "accents, capital letters and words such as Phuong or Duong ignored; numbers within 1%",
+  "fields": {
+    "property_type": {
+      "labelled": 74,
+      "right": 70,
+      "share": 0.946,
+      "low": 0.869,
+      "high": 0.979
+    },
+    "total_price_vnd": {
+      "labelled": 74,
+      "right": 68,
+      "share": 0.919,
+      "low": 0.834,
+      "high": 0.962
+    },
+    "area_m2": {
+      "labelled": 74,
+      "right": 53,
+      "share": 0.716,
+      "low": 0.605,
+      "high": 0.806
+    },
+    "street": {
+      "labelled": 74,
+      "right": 54,
+      "share": 0.73,
+      "low": 0.619,
+      "high": 0.818
+    },
+    "ward": {
+      "labelled": 74,
+      "right": 49,
+      "share": 0.662,
+      "low": 0.549,
+      "high": 0.76
+    },
+    "district_raw": {
+      "labelled": 74,
+      "right": 70,
+      "share": 0.946,
+      "low": 0.869,
+      "high": 0.979
+    }
+  }
+}
